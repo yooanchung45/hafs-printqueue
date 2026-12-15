@@ -6,6 +6,8 @@ import { StatusBadge } from "@/components/status-badge";
 import { printProgress } from "@/lib/api";
 import type { Printer, User } from "@/lib/types";
 
+const MAX_VISIBLE_JOBS = 5;
+
 export function PrinterCard({ printer, user }: { printer: Printer; user: Pick<User, "id" | "role"> }) {
   const jobs = printer.jobs ?? [];
   const activeJob = jobs.find((job) => job.status === "printing");
@@ -38,8 +40,9 @@ export function PrinterCard({ printer, user }: { printer: Printer; user: Pick<Us
       ) : null}
       <div className="queue-heading"><span><Layers3 size={14} /> 현재 대기열</span><strong>{jobs.length}</strong></div>
       {jobs.length ? (
+        <>
         <ol className="queue-list">
-          {jobs.map((job) => (
+          {jobs.slice(0, MAX_VISIBLE_JOBS).map((job) => (
             <li key={job.id} className={job.user_id === user.id ? "queue-item queue-item-mine" : "queue-item"}>
               <div className="queue-position">{job.status === "queued" ? job.queue_position ?? "—" : <span className="queue-live" />}</div>
               <div className="queue-copy">
@@ -50,6 +53,8 @@ export function PrinterCard({ printer, user }: { printer: Printer; user: Pick<Us
             </li>
           ))}
         </ol>
+        {jobs.length > MAX_VISIBLE_JOBS ? <p className="queue-more">그 외 {jobs.length - MAX_VISIBLE_JOBS}개 대기 중</p> : null}
+        </>
       ) : <p className="printer-empty">현재 대기 중인 작업이 없습니다.</p>}
     </article>
   );
