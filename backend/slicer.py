@@ -95,6 +95,12 @@ async def slice_stl(
         "--first-layer-bed-temperature", str(bed_temp),
         "--fill-pattern", "rectilinear",
         "--perimeters", "3",
+        # Passed on the CLI because the section-style slicer_profiles/*.ini is
+        # silently ignored by `--load` (PrusaSlicer only reads flat key=value
+        # files), so skirts=0 in the profile never took effect and PrusaSlicer
+        # drew its default skirt loop around every part.
+        "--skirts", "0",
+        "--brim-width", "0",
     ]
 
     if supports:
